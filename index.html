@@ -569,4 +569,608 @@
     .report-header h3 { margin: 0 0 3px; font-size: 0.88rem; font-weight: 800; color: var(--text-main); }
     .report-header p { margin: 0; font-size: 0.74rem; font-weight: 700; color: var(--text-muted); }
 
-    .report-meta-table {
+    .report-meta-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 0.74rem; }
+    .report-meta-table td { border: 1px solid var(--cell-border); padding: 5px 6px; color: var(--text-main); }
+    .report-meta-label { font-weight: 700; background: var(--report-label); width: 25%; }
+
+    .wind-blocks { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .wind-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    .wind-table th, .wind-table td { border: 1px solid var(--cell-border); padding: 6px 8px; text-align: center; color: var(--text-main); }
+    .wind-table th { background: var(--navy-mid); color: #ffffff; font-size: 0.75rem; }
+    .wind-table tbody tr:nth-child(even) { background: var(--report-stripe); }
+
+    .wind-code {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-weight: 800;
+      font-size: 0.96rem;
+      letter-spacing: 1.2px;
+      color: var(--text-main);
+    }
+
+    .wind-code.code-updated { animation: codeFlash 0.45s var(--ease-fluid); }
+
+    .remarks-box { margin-top: 10px; border: 1px solid var(--cell-border); background: var(--report-stripe); padding: 8px 9px; border-radius: 7px; }
+    .remarks-top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+    .remarks-label { font-size: 0.72rem; font-weight: 800; color: var(--text-main); }
+    .remarks-hint { font-size: 0.65rem; font-weight: 700; color: var(--text-muted); }
+    textarea.remark-editable { min-height: 52px; resize: vertical; padding: 7px 8px; font-size: 14px; font-weight: 700; line-height: 1.35; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand-left">
+          <div class="logo-slot" id="mainLogoBox" title="BDMD Logo">
+            <img
+              src="./bdmd-logo.png"
+              alt="BDMD Logo"
+              onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=&quot;logo-fallback&quot;>BDMD</span>';"
+            />
+          </div>
+          <div>
+            <div class="brand-eyebrow">Upper Air Observation System</div>
+            <h1>PIBAL TRACKER by Hanisham, ITS</h1>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button type="button" class="btn-3d-gear" aria-label="Settings" title="Settings" onclick="openSettings()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0-.33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+          <button class="btn-3d-danger-top" onclick="resetAll()">Reset</button>
+        </div>
+      </div>
+
+      <nav class="quick-nav">
+        <a href="#sec-meta">1. Maklumat</a>
+        <a href="#sec-entry">2. Cerapan</a>
+        <a href="#resultSection">3. Laporan</a>
+      </nav>
+    </header>
+
+    <div class="settings-backdrop" id="settingsBackdrop" onclick="handleBackdropClick(event)">
+      <div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <div class="settings-head">
+          <h3 id="settingsTitle">Settings</h3>
+          <button type="button" class="btn-close-modal" onclick="closeSettings()">Tutup</button>
+        </div>
+
+        <div class="setting-row-card theme-setting-row">
+          <div>
+            <div class="setting-label-title">Appearance Theme</div>
+            <div class="setting-label-sub" id="themeStatusText">Sedang menggunakan Light Mode</div>
+          </div>
+          <button type="button" id="themeBtn" class="btn-3d-theme-modal" onclick="toggleTheme()">Dark</button>
+        </div>
+
+        <div class="setting-row-card theme-setting-row">
+          <div>
+            <div class="setting-label-title">Install App (PWA)</div>
+            <div class="setting-label-sub" id="installStatusText">Tambah pintasan ke skrin utama peranti.</div>
+          </div>
+          <button type="button" id="installBtn" class="btn-3d-install-modal" onclick="installPWA()">+ Install</button>
+        </div>
+
+        <div class="setting-row-card">
+          <div class="logo-setting-box">
+            <div class="logo-preview-thumb" id="settingsLogoPreview">
+              <img
+                src="./bdmd-logo.png"
+                alt="BDMD Logo Preview"
+                onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=&quot;logo-fallback&quot;>BDMD</span>';"
+              />
+            </div>
+            <div class="logo-setting-info">
+              <div class="setting-label-title">Main UI Logo</div>
+              <div class="setting-label-sub">bdmd-logo.png ditetapkan secara kekal pada header.</div>
+              <span class="logo-alpha-badge" id="logoAlphaBadge">Checking alpha...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="card" id="sec-meta">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <span class="step-pill">01</span>
+          <h2>Maklumat Cerapan</h2>
+        </div>
+      </div>
+
+      <div class="meta-grid">
+        <div class="field full-width">
+          <label>Station</label>
+          <input type="text" id="metaStation" value="96315 | BRUNEI INTERNATIONAL AIRPORT" oninput="syncReport()" />
+        </div>
+        <div class="field">
+          <label>Day</label>
+          <input type="text" id="metaDay" oninput="syncReport()" />
+        </div>
+        <div class="field">
+          <label>Date (DD/MM/YYYY)</label>
+          <input type="text" id="metaDate" inputmode="numeric" oninput="syncReport()" />
+        </div>
+        <div class="field">
+          <label>Ascent (UTC)</label>
+          <input type="number" id="metaAscent" inputmode="numeric" pattern="[0-9]*" placeholder="1130" oninput="syncReport()" />
+        </div>
+        <div class="field">
+          <label>Issued (UTC)</label>
+          <input type="number" id="metaIssued" inputmode="numeric" pattern="[0-9]*" placeholder="1206" oninput="syncReport()" />
+        </div>
+        <div class="field">
+          <label>Surface Wind (5 Digit)</label>
+          <input type="number" id="metaSurfaceWind" inputmode="numeric" pattern="[0-9]*" placeholder="02004" oninput="syncReport()" />
+        </div>
+        <div class="field">
+          <label>Group</label>
+          <input type="text" id="metaGroup" value="C" oninput="syncReport()" />
+        </div>
+        <div class="field full-width">
+          <label>Name of Observer</label>
+          <input type="text" id="metaObserver" placeholder="Nama Pemerhati" oninput="syncReport()" />
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="sec-entry">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <span class="step-pill">02</span>
+          <h2 id="entryHeading">Entry (1 – 10 Min)</h2>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span id="statusBadge" class="status-badge">AKTIF</span>
+          <button id="reopenBtn" class="btn-3d-reopen" onclick="reopenObservation()">Edit</button>
+        </div>
+      </div>
+
+      <table class="entry-table">
+        <thead>
+          <tr>
+            <th style="width:13%;">Min</th>
+            <th style="width:30%;">Azimuth (°)</th>
+            <th style="width:30%;">Elevation (°)</th>
+            <th style="width:27%;">Status</th>
+          </tr>
+        </thead>
+        <tbody id="entryBody"></tbody>
+      </table>
+
+      <button type="button" id="addFiveBtn" class="btn-3d-add-more" onclick="addMoreRows(5)">
+        + Add Entry (+5 Min)
+      </button>
+    </section>
+
+    <section class="card" id="resultSection">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <span class="step-pill">03</span>
+          <h2>Hasil Laporan (1000 – 10000 FT)</h2>
+        </div>
+      </div>
+
+      <div class="report-sheet">
+        <div class="report-header">
+          <h3>PILOT BALLOON OBSERVATION REPORT</h3>
+          <p id="repStation">STATION: 96315 | BRUNEI INTERNATIONAL AIRPORT</p>
+        </div>
+
+        <table class="report-meta-table">
+          <tr>
+            <td class="report-meta-label">Day</td>
+            <td id="repDay">-</td>
+            <td class="report-meta-label">Issued:</td>
+            <td><span id="repIssued">-</span> UTC</td>
+          </tr>
+          <tr>
+            <td class="report-meta-label">Date:</td>
+            <td id="repDate">-</td>
+            <td class="report-meta-label">Group:</td>
+            <td id="repGroup">C</td>
+          </tr>
+          <tr>
+            <td class="report-meta-label">Ascent:</td>
+            <td><span id="repAscent">-</span> UTC</td>
+            <td class="report-meta-label">Observer:</td>
+            <td id="repObserver">-</td>
+          </tr>
+          <tr>
+            <td class="report-meta-label">SFC WIND:</td>
+            <td><span id="repSurfaceWind" class="wind-code">-----</span> KT</td>
+            <td class="report-meta-label">Lost at:</td>
+            <td id="repLostMin">-</td>
+          </tr>
+        </table>
+
+        <div class="wind-blocks" id="windBlocksContainer"></div>
+
+        <div class="remarks-box">
+          <div class="remarks-top-row">
+            <span class="remarks-label">REMARKS</span>
+            <span class="remarks-hint">Boleh diedit</span>
+          </div>
+          <textarea
+            id="repRemarks"
+            class="remark-editable"
+            rows="2"
+            placeholder="Tulis catatan / remarks di sini..."
+            oninput="onRemarksManualEdit()"
+          >OBSERVATION IN PROGRESS.</textarea>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const PERMANENT_LOGO_SRC = "./bdmd-logo.png";
+    const PERMANENT_LOGO_TRANSPARENT = true;
+
+    function detectTransparentBackground(src) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = function () {
+          try {
+            const maxDim = 96;
+            const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+            const w = Math.max(1, Math.round((img.width || 1) * scale));
+            const h = Math.max(1, Math.round((img.height || 1) * scale));
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) return resolve(false);
+            ctx.clearRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            const pixels = ctx.getImageData(0, 0, w, h).data;
+            let transparentPixels = 0;
+            for (let i = 3; i < pixels.length; i += 4) {
+              if (pixels[i] < 250) transparentPixels++;
+            }
+            resolve(transparentPixels / (w * h) > 0.01);
+          } catch {
+            resolve(false);
+          }
+        };
+        img.onerror = () => resolve(false);
+        img.src = src;
+      });
+    }
+
+    function applyPermanentLogo(isTransparent) {
+      document.getElementById("mainLogoBox").classList.toggle("transparent-bg", Boolean(isTransparent));
+      document.getElementById("settingsLogoPreview").classList.toggle("transparent-bg", Boolean(isTransparent));
+      const badge = document.getElementById("logoAlphaBadge");
+      if (!badge) return;
+      badge.textContent = isTransparent ? "Transparent PNG Detected" : "Permanent PNG / Opaque";
+      badge.classList.toggle("detected", Boolean(isTransparent));
+    }
+
+    (async function initPermanentLogo() {
+      try {
+        localStorage.removeItem("pibal_custom_logo");
+        localStorage.removeItem("pibal_logo_transparent");
+      } catch {}
+      applyPermanentLogo(PERMANENT_LOGO_TRANSPARENT);
+      const detected = await detectTransparentBackground(PERMANENT_LOGO_SRC);
+      applyPermanentLogo(detected);
+    })();
+
+    function openSettings() { document.getElementById("settingsBackdrop").classList.add("open"); }
+    function closeSettings() { document.getElementById("settingsBackdrop").classList.remove("open"); }
+    function handleBackdropClick(e) { if (e.target.id === "settingsBackdrop") closeSettings(); }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      try { localStorage.setItem("pibal_theme", theme); } catch {}
+      const isDark = theme === "dark";
+      document.getElementById("themeBtn").textContent = isDark ? "Light" : "Dark";
+      document.getElementById("themeStatusText").textContent = isDark ? "Sedang menggunakan Dark Mode" : "Sedang menggunakan Light Mode";
+      document.getElementById("metaThemeColor").setAttribute("content", isDark ? "#070d16" : "#0b192c");
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute("data-theme") || "light";
+      applyTheme(current === "light" ? "dark" : "light");
+    }
+
+    (function initTheme() {
+      let saved = null;
+      try { saved = localStorage.getItem("pibal_theme"); } catch {}
+      applyTheme(saved === "dark" || saved === "light" ? saved : "light");
+    })();
+
+    (function setupPWA() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#0b192c"/><circle cx="256" cy="210" r="105" fill="#0284c7"/><circle cx="256" cy="210" r="72" fill="#38bdf8"/></svg>`;
+      const iconUrl = "data:image/svg+xml;base64," + btoa(iconSvg);
+      const manifest = {
+        name: "PIBAL TRACKER by Hanisham, ITS",
+        short_name: "PIBAL TRACKER",
+        start_url: location.href,
+        display: "standalone",
+        orientation: "portrait",
+        background_color: "#e8eef5",
+        theme_color: "#0b192c",
+        icons: [
+          { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+          { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+        ]
+      };
+      const link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
+      document.head.appendChild(link);
+    })();
+
+    let deferredPrompt = null;
+    function syncInstallUI() {
+      const btn = document.getElementById("installBtn");
+      const statusText = document.getElementById("installStatusText");
+      const isStandalone =
+        window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+
+      if (isStandalone) {
+        btn.disabled = true;
+        btn.textContent = "Installed";
+        statusText.textContent = "Aplikasi sudah dipasang pada peranti.";
+      } else if (deferredPrompt) {
+        btn.disabled = false;
+        btn.textContent = "+ Install";
+        statusText.textContent = "Sedia untuk dipasang ke skrin utama.";
+      } else {
+        btn.disabled = false;
+        btn.textContent = "Guide";
+        statusText.textContent = "Guna menu pelayar (⋮) jika prompt tidak muncul.";
+      }
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      syncInstallUI();
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredPrompt = null;
+      syncInstallUI();
+    });
+
+    async function installPWA() {
+      if (!deferredPrompt) {
+        alert("Untuk install di Android Chrome: Tekan ikon menu (⋮) > 'Install app' atau 'Add to Home screen'.");
+        return;
+      }
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      syncInstallUI();
+    }
+
+    syncInstallUI();
+
+    const INITIAL_MINUTES = 10;
+    const MAX_REPORT_FT = 10000;
+    let balloonLost = false;
+    let lostAtMin = null;
+    let remarksManuallyEdited = false;
+    let rows = [];
+    let previousLevelCodes = {};
+
+    function initRows() {
+      rows = [];
+      previousLevelCodes = {};
+      addMoreRows(INITIAL_MINUTES, false);
+    }
+
+    function addMoreRows(count = 5, focusFirstNew = true) {
+      if (balloonLost) return;
+      const startMin = rows.length + 1;
+      for (let i = 0; i < count; i++) {
+        const m = startMin + i;
+        rows.push({ min: m, height: +(m * 1.5).toFixed(1), azimuth: "", elevation: "" });
+      }
+      document.getElementById("entryHeading").textContent = `Entry (1 – ${rows.length} Min)`;
+      renderEntryTable(startMin - 1);
+      if (focusFirstNew) setTimeout(() => document.getElementById(`az-${startMin - 1}`)?.focus(), 50);
+    }
+
+    function initDefaultMeta() {
+      const now = new Date();
+      const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      document.getElementById("metaDay").value = days[now.getDay()];
+      document.getElementById("metaDate").value =
+        `${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")}/${now.getFullYear()}`;
+    }
+
+    const isRowEmpty = (r) => r.azimuth === "" && r.elevation === "";
+
+    function updateRow(index, field, value) {
+      rows[index][field] = value === "" ? "" : parseFloat(value);
+      calculateAndRenderReport();
+    }
+
+    function handleKeyNext(e, index, field) {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      if (field === "azimuth") document.getElementById(`el-${index}`)?.focus();
+      else if (field === "elevation" && index < rows.length - 1) document.getElementById(`az-${index + 1}`)?.focus();
+    }
+
+    function triggerBalloonLostAt(index) {
+      const targetMin = rows[index].min;
+      if (!confirm(`Sah dan kunci status BELON HILANG pada Minit ${targetMin}?`)) return;
+      balloonLost = true;
+      lostAtMin = targetMin;
+      remarksManuallyEdited = false;
+      document.getElementById("statusBadge").textContent = `LOST (MIN ${lostAtMin})`;
+      document.getElementById("statusBadge").classList.add("lost");
+      document.getElementById("reopenBtn").style.display = "inline-block";
+      document.getElementById("addFiveBtn").style.display = "none";
+      renderEntryTable();
+      calculateAndRenderReport();
+      document.getElementById("resultSection").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function reopenObservation() {
+      balloonLost = false;
+      lostAtMin = null;
+      remarksManuallyEdited = false;
+      document.getElementById("statusBadge").textContent = "AKTIF";
+      document.getElementById("statusBadge").classList.remove("lost");
+      document.getElementById("reopenBtn").style.display = "none";
+      document.getElementById("addFiveBtn").style.display = "block";
+      renderEntryTable();
+      syncReport();
+    }
+
+    function onRemarksManualEdit() { remarksManuallyEdited = true; }
+
+    function renderEntryTable(animateFromIndex = 0) {
+      const tbody = document.getElementById("entryBody");
+      tbody.innerHTML = "";
+      rows.forEach((r, i) => {
+        const shouldHide = balloonLost && isRowEmpty(r);
+        const isLostRow = balloonLost && r.min === lostAtMin;
+        const tr = document.createElement("tr");
+        if (shouldHide) tr.classList.add("row-hidden");
+        if (isLostRow) tr.classList.add("row-lost-highlight");
+        tr.style.animation = i >= animateFromIndex ? undefined : "none";
+        if (i >= animateFromIndex) tr.style.animationDelay = `${Math.min((i - animateFromIndex) * 35, 180)}ms`;
+        tr.innerHTML = `
+          <td><span class="min-pill">${r.min}</span></td>
+          <td><input type="number" id="az-${i}" inputmode="decimal" step="any" placeholder="0–360" value="${r.azimuth}" ${balloonLost ? "disabled" : ""} oninput="updateRow(${i}, 'azimuth', this.value)" onkeydown="handleKeyNext(event, ${i}, 'azimuth')" /></td>
+          <td><input type="number" id="el-${i}" inputmode="decimal" step="any" placeholder="deg" value="${r.elevation}" ${balloonLost ? "disabled" : ""} oninput="updateRow(${i}, 'elevation', this.value)" onkeydown="handleKeyNext(event, ${i}, 'elevation')" /></td>
+          <td><button type="button" class="btn-3d-lost-row ${isLostRow ? "active-lost" : ""}" ${balloonLost && !isLostRow ? "disabled" : ""} onclick="triggerBalloonLostAt(${i})">${isLostRow ? "BELON HILANG" : "Belon Hilang"}</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function formatWindCode(dirDeg, speedKts) {
+      if (isNaN(dirDeg) || isNaN(speedKts)) return "";
+      const spd = Math.round(speedKts);
+      if (spd === 0) return "00000";
+      let dirRounded = (Math.round(dirDeg / 5) * 5) % 360;
+      if (dirRounded < 0) dirRounded += 360;
+      if (dirRounded === 360) dirRounded = 0;
+      return `${String(dirRounded).padStart(3, "0")}${String(spd).padStart(2, "0")}`;
+    }
+
+    function computeMinutePoints() {
+      const deg2rad = Math.PI / 180;
+      const rad2deg = 180 / Math.PI;
+      const points = [{ min: 0, heightFt: 0, de: 0, dn: 0, dir: NaN, kts: NaN, code: "" }];
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        if (balloonLost && lostAtMin !== null && r.min > lostAtMin) break;
+        if (r.height === "" || r.azimuth === "" || r.elevation === "" || r.elevation <= 0) continue;
+        const zMeters = r.height * 100;
+        const heightFt = zMeters * 3.28084;
+        const R = zMeters / Math.tan(r.elevation * deg2rad);
+        const de = (R * Math.sin(r.azimuth * deg2rad)) / 100;
+        const dn = (R * Math.cos(r.azimuth * deg2rad)) / 100;
+        const prev = points[points.length - 1];
+        const dt = Math.max((r.min - prev.min) * 60, 1);
+        const we = de - prev.de;
+        const sn = dn - prev.dn;
+        const speedKts = (Math.hypot(we * 100, sn * 100) / dt) * 1.94384;
+        let moveDeg = Math.atan2(we, sn) * rad2deg;
+        if (moveDeg < 0) moveDeg += 360;
+        const windDir = (moveDeg + 180) % 360;
+        points.push({ min: r.min, heightFt, de, dn, dir: windDir, kts: speedKts, code: formatWindCode(windDir, speedKts) });
+      }
+      return points;
+    }
+
+    function getStandardLevelsWind(points) {
+      const validPoints = points.filter((p) => p.min >= 1 && !isNaN(p.kts));
+      const levels = [];
+      for (let ft = 1000; ft <= MAX_REPORT_FT; ft += 1000) {
+        let code = "";
+        if (validPoints.length > 0) {
+          let lower = null, upper = null;
+          for (const p of validPoints) {
+            if (p.heightFt <= ft) lower = p;
+            if (p.heightFt >= ft && !upper) upper = p;
+          }
+          if (lower && upper) {
+            if (lower === upper) code = lower.code;
+            else {
+              const ratio = (ft - lower.heightFt) / (upper.heightFt - lower.heightFt);
+              let diff = upper.dir - lower.dir;
+              if (diff > 180) diff -= 360;
+              if (diff < -180) diff += 360;
+              code = formatWindCode((lower.dir + ratio * diff + 360) % 360, lower.kts + ratio * (upper.kts - lower.kts));
+            }
+          } else if (!lower && upper && ft <= upper.heightFt) {
+            code = upper.code;
+          }
+        }
+        levels.push({ heightFt: ft, code });
+      }
+      return levels;
+    }
+
+    function calculateAndRenderReport() {
+      const levels = getStandardLevelsWind(computeMinutePoints());
+      const container = document.getElementById("windBlocksContainer");
+      container.innerHTML = `
+        <table class="wind-table">
+          <thead><tr><th>HEIGHT</th><th>WIND</th></tr></thead>
+          <tbody>
+            ${levels.map((item) => {
+              const prevCode = previousLevelCodes[item.heightFt] || "";
+              const changed = item.code && item.code !== prevCode;
+              previousLevelCodes[item.heightFt] = item.code;
+              return `<tr><td><strong>${item.heightFt} FT</strong></td><td><span class="wind-code ${changed ? "code-updated" : ""}">${item.code || "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"}</span> KT</td></tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+      syncReport();
+    }
+
+    function syncReport() {
+      const byId = (id) => document.getElementById(id);
+      byId("repStation").textContent = "STATION: " + (byId("metaStation").value || "-");
+      byId("repDay").textContent = byId("metaDay").value || "-";
+      byId("repDate").textContent = byId("metaDate").value || "-";
+      byId("repGroup").textContent = byId("metaGroup").value || "-";
+      byId("repAscent").textContent = byId("metaAscent").value || "-";
+      byId("repIssued").textContent = byId("metaIssued").value || "-";
+      byId("repObserver").textContent = byId("metaObserver").value || "-";
+      const sw = byId("metaSurfaceWind").value;
+      byId("repSurfaceWind").textContent = sw ? sw.padStart(5, "0") : "-----";
+      byId("repLostMin").textContent = balloonLost && lostAtMin ? `Min ${lostAtMin}` : "-";
+      if (!remarksManuallyEdited) {
+        byId("repRemarks").value = balloonLost ? `BALLOON LOST AT MINUTE ${lostAtMin}.` : "OBSERVATION IN PROGRESS.";
+      }
+    }
+
+    function resetAll() {
+      if (!confirm("Padam semua data dan mulakan cerapan baharu dari 10 minit?")) return;
+      balloonLost = false;
+      lostAtMin = null;
+      remarksManuallyEdited = false;
+      document.getElementById("statusBadge").textContent = "AKTIF";
+      document.getElementById("statusBadge").classList.remove("lost");
+      document.getElementById("reopenBtn").style.display = "none";
+      document.getElementById("addFiveBtn").style.display = "block";
+      initRows();
+      calculateAndRenderReport();
+    }
+
+    initDefaultMeta();
+    initRows();
+    calculateAndRenderReport();
+  </script>
+</body>
+</html>
