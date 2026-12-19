@@ -549,6 +549,11 @@
       box-shadow: 0 3px 0 #020617;
     }
 
+    .btn-3d-lost-row.hidden-complete {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
     .row-hidden { display: none !important; }
     .row-lost-highlight td { background: var(--danger-soft); }
     .row-lost-highlight .min-pill { background: var(--danger); color: #ffffff; }
@@ -991,9 +996,21 @@
     }
 
     const isRowEmpty = (r) => r.azimuth === "" && r.elevation === "";
+    const isRowComplete = (r) => r.azimuth !== "" && r.elevation !== "";
+
+    function syncLostButtonState(index) {
+      const btn = document.getElementById(`lost-btn-${index}`);
+      if (!btn) return;
+      const r = rows[index];
+      const isLostRow = balloonLost && r.min === lostAtMin;
+      const hideForComplete = !isLostRow && isRowComplete(r);
+      btn.classList.toggle("hidden-complete", hideForComplete);
+      btn.disabled = balloonLost && !isLostRow;
+    }
 
     function updateRow(index, field, value) {
       rows[index][field] = value === "" ? "" : parseFloat(value);
+      syncLostButtonState(index);
       calculateAndRenderReport();
     }
 
@@ -1039,6 +1056,7 @@
       rows.forEach((r, i) => {
         const shouldHide = balloonLost && isRowEmpty(r);
         const isLostRow = balloonLost && r.min === lostAtMin;
+        const hideLostBtn = !isLostRow && isRowComplete(r);
         const tr = document.createElement("tr");
         if (shouldHide) tr.classList.add("row-hidden");
         if (isLostRow) tr.classList.add("row-lost-highlight");
@@ -1048,7 +1066,7 @@
           <td><span class="min-pill">${r.min}</span></td>
           <td><input type="number" id="az-${i}" inputmode="decimal" step="any" placeholder="0–360" value="${r.azimuth}" ${balloonLost ? "disabled" : ""} oninput="updateRow(${i}, 'azimuth', this.value)" onkeydown="handleKeyNext(event, ${i}, 'azimuth')" /></td>
           <td><input type="number" id="el-${i}" inputmode="decimal" step="any" placeholder="deg" value="${r.elevation}" ${balloonLost ? "disabled" : ""} oninput="updateRow(${i}, 'elevation', this.value)" onkeydown="handleKeyNext(event, ${i}, 'elevation')" /></td>
-          <td><button type="button" class="btn-3d-lost-row ${isLostRow ? "active-lost" : ""}" ${balloonLost && !isLostRow ? "disabled" : ""} onclick="triggerBalloonLostAt(${i})">${isLostRow ? "BELON HILANG" : "Belon Hilang"}</button></td>
+          <td><button type="button" id="lost-btn-${i}" class="btn-3d-lost-row ${isLostRow ? "active-lost" : ""} ${hideLostBtn ? "hidden-complete" : ""}" ${balloonLost && !isLostRow ? "disabled" : ""} onclick="triggerBalloonLostAt(${i})">${isLostRow ? "BELON HILANG" : "Belon Hilang"}</button></td>
         `;
         tbody.appendChild(tr);
       });
