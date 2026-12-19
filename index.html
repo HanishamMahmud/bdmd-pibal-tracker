@@ -182,6 +182,14 @@
       filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
     }
 
+    .logo-fallback {
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #7dd3fc;
+      text-align: center;
+    }
+
     .brand-eyebrow {
       font-size: 0.62rem;
       font-weight: 800;
@@ -595,7 +603,11 @@
       <div class="header-top">
         <div class="brand-left">
           <div class="logo-slot" id="mainLogoBox" title="BDMD Logo">
-            <img src="./bdmd%20logo.jpg" alt="BDMD Logo" />
+            <img
+              src="./bdmd-logo.png"
+              alt="BDMD Logo"
+              onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=&quot;logo-fallback&quot;>BDMD</span>';"
+            />
           </div>
           <div>
             <div class="brand-eyebrow">Upper Air Observation System</div>
@@ -640,11 +652,15 @@
         <div class="setting-row-card">
           <div class="logo-setting-box">
             <div class="logo-preview-thumb" id="settingsLogoPreview">
-              <img src="./bdmd%20logo.jpg" alt="BDMD Logo Preview" />
+              <img
+                src="./bdmd-logo.png"
+                alt="BDMD Logo Preview"
+                onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=&quot;logo-fallback&quot;>BDMD</span>';"
+              />
             </div>
             <div class="logo-setting-info">
               <div class="setting-label-title">Main UI Logo</div>
-              <div class="setting-label-sub">BDMD logo ditetapkan secara kekal pada header.</div>
+              <div class="setting-label-sub">bdmd-logo.png ditetapkan secara kekal pada header.</div>
               <span class="logo-alpha-badge" id="logoAlphaBadge">Checking alpha...</span>
             </div>
           </div>
@@ -786,8 +802,8 @@
   </div>
 
   <script>
-    const PERMANENT_LOGO_SRC = "./bdmd%20logo.jpg";
-    const PERMANENT_LOGO_TRANSPARENT = false;
+    const PERMANENT_LOGO_SRC = "./bdmd-logo.png";
+    const PERMANENT_LOGO_TRANSPARENT = true;
 
     function detectTransparentBackground(src) {
       return new Promise((resolve) => {
@@ -825,7 +841,7 @@
       document.getElementById("settingsLogoPreview").classList.toggle("transparent-bg", Boolean(isTransparent));
       const badge = document.getElementById("logoAlphaBadge");
       if (!badge) return;
-      badge.textContent = isTransparent ? "Transparent PNG Detected" : "Permanent JPG / Opaque";
+      badge.textContent = isTransparent ? "Transparent PNG Detected" : "Permanent PNG / Opaque";
       badge.classList.toggle("detected", Boolean(isTransparent));
     }
 
@@ -835,9 +851,8 @@
         localStorage.removeItem("pibal_logo_transparent");
       } catch {}
       applyPermanentLogo(PERMANENT_LOGO_TRANSPARENT);
-      if (await detectTransparentBackground(PERMANENT_LOGO_SRC)) {
-        applyPermanentLogo(true);
-      }
+      const detected = await detectTransparentBackground(PERMANENT_LOGO_SRC);
+      applyPermanentLogo(detected);
     })();
 
     function openSettings() { document.getElementById("settingsBackdrop").classList.add("open"); }
